@@ -1,0 +1,91 @@
+[
+  {
+    "id": 1,
+    "name": "San Francisco Dermatology Center",
+    "specialty": "General Dermatology, Skin Cancer",
+    "address": "450 Sutter St #2400, San Francisco, CA 94108",
+    "phone": "(415) 362-2706",
+    "latitude": 37.7897,
+    "longitude": -122.4072,
+    "rating": 4.8,
+    "website": "https://sfdermatology.com"
+  },
+  {
+    "id": 2,
+    "name": "Bay Area Skin Institute",
+    "specialty": "Acne, Eczema, Psoriasis",
+    "address": "2100 Webster St #420, San Francisco, CA 94115",
+    "phone": "(415) 567-8900",
+    "latitude": 37.7900,
+    "longitude": -122.4320,
+    "rating": 4.7,
+    "website": "https://bayareaskin.com"
+  },
+  {
+    "id": 3,
+    "name": "Pacific Heights Dermatology",
+    "specialty": "Cosmetic Dermatology, Medical Dermatology",
+    "address": "2340 Clay St, San Francisco, CA 94115",
+    "phone": "(415) 923-3474",
+    "latitude": 37.7919,
+    "longitude": -122.4366,
+    "rating": 4.9,
+    "website": "https://phdermatology.com"
+  },
+  {
+    "id": 4,
+    "name": "UCSF Dermatology Clinic",
+    "specialty": "Complex Skin Diseases, Pediatric Dermatology",
+    "address": "1701 Divisadero St, San Francisco, CA 94115",
+    "phone": "(415) 353-7800",
+    "latitude": 37.7843,
+    "longitude": -122.4386,
+    "rating": 4.6,
+    "website": "https://dermatology.ucsf.edu"
+  },
+  {
+    "id": 5,
+    "name": "Mission Bay Dermatology Associates",
+    "specialty": "General Dermatology, Skin Infections",
+    "address": "1580 Valencia St #402, San Francisco, CA 94110",
+    "phone": "(415) 642-2330",
+    "latitude": 37.7506,
+    "longitude": -122.4211,
+    "rating": 4.5,
+    "website": "https://missionbaydermatology.com"
+  },
+  {
+    "id": 6,
+    "name": "Financial District Skin Clinic",
+    "specialty": "Occupational Dermatology, Contact Dermatitis",
+    "address": "100 Pine St #350, San Francisco, CA 94111",
+    "phone": "(415) 989-5500",
+    "latitude": 37.7923,
+    "longitude": -122.3988,
+    "rating": 4.4,
+    "website": "https://fdskinclinic.com"
+  },
+  {
+    "id": 7,
+    "name": "Sunset District Dermatology",
+    "specialty": "Pediatric Dermatology, Allergic Reactions",
+    "address": "1201 Taraval St, San Francisco, CA 94116",
+    "phone": "(415) 566-8811",
+    "latitude": 37.7427,
+    "longitude": -122.4713,
+    "rating": 4.7,
+    "website": "https://sunsetdermatology.com"
+  },
+  {
+    "id": 8,
+    "name": "Comprehensive Skin Care Center",
+    "specialty": "Mohs Surgery, Skin Cancer Treatment",
+    "address": "490 Post St #618, San Francisco, CA 94102",
+    "phone": "(415) 392-4020",
+    "latitude": 37.7880,
+    "longitude": -122.4091,
+    "rating": 4.9,
+    "website": "https://cskincare.com"
+  }
+]
+

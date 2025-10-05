@@ -1,0 +1,21 @@
+# AI Skin Disease Detector - Python Dependencies
+
+# Streamlit framework
+streamlit>=1.29.0
+streamlit-folium>=0.16.0
+
+# Google Gemini AI
+google-genai>=1.0.0
+
+# Image processing
+Pillow>=10.3.0
+
+# Map visualization
+folium>=0.15.1
+
+# Environment variables
+python-dotenv>=1.0.0
+
+# Data handling
+requests>=2.31.0
+
