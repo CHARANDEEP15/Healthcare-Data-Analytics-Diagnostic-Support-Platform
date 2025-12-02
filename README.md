@@ -1,4 +1,4 @@
-# 🏥 AI Skin Disease Detector
+# ?? AI Skin Disease Detector
 
 A comprehensive **Streamlit-based web application** powered by **Google Gemini AI** for skin disease detection and dermatology consultation. This application provides multi-modal interactions, supporting both text-based conversations and image analysis with intelligent hospital recommendations.
 
@@ -9,62 +9,62 @@ A comprehensive **Streamlit-based web application** powered by **Google Gemini A
 
 ---
 
-## ✨ Features
+## ? Features
 
-### 🤖 AI-Powered Analysis
+### ?? AI-Powered Analysis
 - **Multi-modal Interaction**: Support for both text-only conversations and image + text analysis
 - **Skin Disease Detection**: Advanced image analysis using Google Gemini Vision to identify potential skin conditions
 - **Intelligent Responses**: Context-aware AI assistant specialized in dermatology
 
-### 🏥 Hospital Recommendations
+### ?? Hospital Recommendations
 - **Location-Based Search**: Find nearby dermatology clinics and specialists
 - **Smart Filtering**: Hospitals ranked by relevance to detected conditions
 - **Detailed Information**: Contact details, specialties, ratings, and directions
 
-### 🗺️ Interactive Map Integration
+### ??? Interactive Map Integration
 - **Visual Hospital Display**: Interactive Folium maps showing clinic locations
 - **Distance Calculation**: Real-time distance computation from your location
 - **Custom Markers**: Color-coded markers for high-relevance specialists
 
-### 💻 User Experience
+### ?? User Experience
 - **Session Management**: Secure and private patient chat sessions
 - **Chat History**: Complete conversation tracking
 - **Responsive UI**: Clean, medical-themed interface optimized for all devices
 - **Real-time Updates**: Live loading states for API calls
 
-### 🔒 Security & Privacy
+### ?? Security & Privacy
 - **Secure API Key Management**: Environment variable-based configuration
 - **Medical Disclaimer**: Clear warnings about AI limitations
 - **Input Validation**: Comprehensive error handling and validation
 
 ---
 
-## 📁 Project Structure
+## ?? Project Structure
 
-```
+
 skin-disease-detector/
-│
-├── app.py                          # Main Streamlit application
-├── config.py                       # Configuration and settings
-├── requirements.txt                # Python dependencies
-├── .env                            # Environment variables (API keys)
-├── .env.example                    # Template for environment variables
-├── README.md                       # This file
-│
-├── utils/                          # Utility modules
-│   ├── gemini_service.py          # Gemini API integration
-│   ├── image_processor.py         # Image processing and validation
-│   └── hospital_finder.py         # Hospital search and map generation
-│
-├── data/                           # Data files
-│   └── hospitals.json             # Hospital database
-│
-└── assets/                         # Static assets (optional)
-```
+�
++-- app.py                          # Main Streamlit application
++-- config.py                       # Configuration and settings
++-- requirements.txt                # Python dependencies
++-- .env                            # Environment variables (API keys)
++-- .env.example                    # Template for environment variables
++-- README.md                       # This file
+�
++-- utils/                          # Utility modules
+�   +-- gemini_service.py          # Gemini API integration
+�   +-- image_processor.py         # Image processing and validation
+�   +-- hospital_finder.py         # Hospital search and map generation
+�
++-- data/                           # Data files
+�   +-- hospitals.json             # Hospital database
+�
++-- assets/                         # Static assets (optional)
+
 
 ---
 
-## 🚀 Quick Start
+## ?? Quick Start
 
 ### Prerequisites
 
@@ -106,10 +106,25 @@ skin-disease-detector/
 6. **Open your browser:**
    
    The application will automatically open at `http://localhost:8501`
+### Windows PowerShell Quick Start
+
+If you're on Windows and prefer a one-step runner, use the included `run.ps1` helper. It will load `.env` if present, enable stub mode when no `GEMINI_API_KEY` is configured, and start Streamlit.
+
+```powershell
+# From the project root
+.\run.ps1
+
+
+To run with a real Gemini API key in this session:
+
+```powershell
+#$env:GEMINI_API_KEY = "your_real_key_here"
+#.\run.ps1
+
 
 ---
 
-## 📖 Usage Guide
+## ?? Usage Guide
 
 ### Text Chat Mode
 
@@ -153,7 +168,7 @@ skin-disease-detector/
 
 ---
 
-## 🔧 Configuration
+## ?? Configuration
 
 ### Environment Variables
 
@@ -162,7 +177,7 @@ Edit the `.env` file to configure:
 ```bash
 # Gemini API Key (Required)
 GEMINI_API_KEY=your_api_key_here
-```
+
 
 ### Application Settings
 
@@ -175,7 +190,7 @@ Edit `config.py` to customize:
 
 ---
 
-## 📊 Hospital Database
+## ?? Hospital Database
 
 The application includes a sample hospital database (`data/hospitals.json`) with dermatology clinics in San Francisco. 
 
@@ -195,11 +210,11 @@ Edit `data/hospitals.json` to add your local clinics:
   "rating": 4.8,
   "website": "https://example.com"
 }
-```
+
 
 ---
 
-## 🛠️ Technical Details
+## ??? Technical Details
 
 ### Technologies Used
 
@@ -221,7 +236,7 @@ response = client.models.generate_content(
     model="gemini-2.0-flash-exp",
     contents="Your prompt here"
 )
-```
+
 
 ### Image Analysis
 
@@ -233,17 +248,17 @@ Images are:
 
 ---
 
-## ⚠️ Important Disclaimers
+## ?? Important Disclaimers
 
 ### Medical Disclaimer
 
 **This application is for educational and informational purposes only.**
 
-- ❌ NOT a substitute for professional medical advice
-- ❌ NOT a diagnostic tool for medical conditions
-- ❌ NOT a replacement for healthcare providers
-- ✅ Always consult a qualified healthcare professional for medical concerns
-- ✅ Seek immediate medical attention for serious conditions
+- ? NOT a substitute for professional medical advice
+- ? NOT a diagnostic tool for medical conditions
+- ? NOT a replacement for healthcare providers
+- ? Always consult a qualified healthcare professional for medical concerns
+- ? Seek immediate medical attention for serious conditions
 
 ### AI Limitations
 
@@ -254,32 +269,32 @@ Images are:
 
 ---
 
-## 🐛 Troubleshooting
+## ?? Troubleshooting
 
 ### Common Issues
 
 **1. API Key Error**
-```
+
 Error: GEMINI_API_KEY not found
-```
+
 **Solution**: Ensure your `.env` file exists with the correct API key.
 
 **2. Import Errors**
-```
+
 ModuleNotFoundError: No module named 'streamlit'
-```
+
 **Solution**: Install dependencies: `pip install -r requirements.txt`
 
 **3. Image Upload Fails**
-```
+
 Error processing image
-```
+
 **Solution**: Ensure image is JPG/PNG, under 10MB, and not corrupted.
 
 **4. No Hospitals Found**
-```
+
 No dermatology clinics found nearby
-```
+
 **Solution**: Check your latitude/longitude or increase search radius in code.
 
 ### Getting Help
@@ -291,7 +306,7 @@ No dermatology clinics found nearby
 
 ---
 
-## 🔐 Security Best Practices
+## ?? Security Best Practices
 
 1. **Never commit `.env` file** to version control
 2. **Rotate API keys** regularly
@@ -301,7 +316,7 @@ No dermatology clinics found nearby
 
 ---
 
-## 🚀 Deployment
+## ?? Deployment
 
 ### Deploy to Streamlit Cloud
 
@@ -319,11 +334,11 @@ streamlit run app.py --server.port 8080
 
 # Run with specific host
 streamlit run app.py --server.address 0.0.0.0
-```
+
 
 ---
 
-## 📝 Future Enhancements
+## ?? Future Enhancements
 
 - [ ] User authentication and profiles
 - [ ] Multi-language support
@@ -336,7 +351,7 @@ streamlit run app.py --server.address 0.0.0.0
 
 ---
 
-## 🤝 Contributing
+## ?? Contributing
 
 Contributions are welcome! Please:
 
@@ -348,19 +363,19 @@ Contributions are welcome! Please:
 
 ---
 
-## 📄 License
+## ?? License
 
 This project is licensed under the MIT License. See LICENSE file for details.
 
 ---
 
-## 👨‍💻 Developer
+## ????? Developer
 
-Created with ❤️ using Google Gemini AI and Streamlit
+Created with ?? using Google Gemini AI and Streamlit
 
 ---
 
-## 📞 Support
+## ?? Support
 
 For issues, questions, or suggestions:
 - Open an issue on GitHub
@@ -369,7 +384,7 @@ For issues, questions, or suggestions:
 
 ---
 
-## 🙏 Acknowledgments
+## ?? Acknowledgments
 
 - **Google Gemini AI** for powerful AI capabilities
 - **Streamlit** for the amazing web framework
@@ -378,5 +393,6 @@ For issues, questions, or suggestions:
 
 ---
 
-**⚕️ Remember: This is an educational tool. Always consult healthcare professionals for medical advice!**
+**?? Remember: This is an educational tool. Always consult healthcare professionals for medical advice!**
+
 

@@ -86,6 +86,60 @@
     "longitude": -122.4091,
     "rating": 4.9,
     "website": "https://cskincare.com"
+  },
+  {
+    "id": 9,
+    "name": "UCSF Medical Center (Parnassus)",
+    "specialty": "General Hospital, Emergency, Multi-specialty",
+    "address": "505 Parnassus Ave, San Francisco, CA 94143",
+    "phone": "(415) 476-1000",
+    "latitude": 37.7631,
+    "longitude": -122.4576,
+    "rating": 4.5,
+    "website": "https://www.ucsfhealth.org"
+  },
+  {
+    "id": 10,
+    "name": "Zuckerberg San Francisco General Hospital",
+    "specialty": "General Hospital, Trauma Center",
+    "address": "1001 Potrero Ave, San Francisco, CA 94110",
+    "phone": "(628) 206-8000",
+    "latitude": 37.7554,
+    "longitude": -122.4046,
+    "rating": 4.0,
+    "website": "https://zuckerbergsanfranciscogeneral.org"
+  },
+  {
+    "id": 11,
+    "name": "CPMC Van Ness Campus",
+    "specialty": "General Hospital, Emergency",
+    "address": "1101 Van Ness Ave, San Francisco, CA 94109",
+    "phone": "(415) 600-6000",
+    "latitude": 37.7856,
+    "longitude": -122.4217,
+    "rating": 4.3,
+    "website": "https://www.sutterhealth.org"
+  },
+  {
+    "id": 12,
+    "name": "Saint Francis Memorial Hospital",
+    "specialty": "General Hospital, Burn Center",
+    "address": "900 Hyde St, San Francisco, CA 94109",
+    "phone": "(415) 353-6000",
+    "latitude": 37.7895,
+    "longitude": -122.4161,
+    "rating": 3.8,
+    "website": "https://dignityhealth.org"
+  },
+  {
+    "id": 13,
+    "name": "Kaiser Permanente San Francisco",
+    "specialty": "General Hospital, Multi-specialty",
+    "address": "2425 Geary Blvd, San Francisco, CA 94115",
+    "phone": "(415) 833-2000",
+    "latitude": 37.7826,
+    "longitude": -122.4435,
+    "rating": 4.2,
+    "website": "https://healthy.kaiserpermanente.org"
   }
 ]
-

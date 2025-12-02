@@ -30,7 +30,7 @@ wheels/
 *.egg
 
 # Streamlit
-.streamlit/
+
 
 # IDEs
 .vscode/
@@ -57,3 +57,5 @@ htmlcov/
 # mypy
 .mypy_cache/
 
+.env
+.env
