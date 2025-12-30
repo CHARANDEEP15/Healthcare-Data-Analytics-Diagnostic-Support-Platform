@@ -76,7 +76,7 @@ In the **Advanced settings** section:
 2. Paste this into the secrets text box:
 
 ```toml
-GEMINI_API_KEY = "AIzaSyCR4xZxG1RuMlv5eNOHCFXQooUC0pHXj1Q"
+GEMINI_API_KEY = "YOUR_GEMINI_API_KEY"
 ```
 
 3. Click **"Save"**

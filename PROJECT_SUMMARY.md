@@ -69,7 +69,7 @@ skin-disease-detector/
 
 Location: `skin-disease-detector/.env`
 ```
-GEMINI_API_KEY=AIzaSyCR4xZxG1RuMlv5eNOHCFXQooUC0pHXj1Q
+GEMINI_API_KEY=YOUR_GEMINI_API_KEY
 ```
 
 The application is ready to run immediately with this API key.

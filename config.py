@@ -28,7 +28,7 @@ class Config:
             GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
     else:
         GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
-    GEMINI_MODEL = "gemini-2.0-flash-exp"
+    GEMINI_MODEL = "gemini-flash-latest"
     
     # Application Settings
     APP_TITLE = "🏥 AI Skin Disease Detector"

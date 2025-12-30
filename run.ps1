@@ -17,11 +17,15 @@ if (Test-Path $envFile) {
     }
 }
 
-# Default to stub mode if GEMINI_API_KEY is not present
-if (-not (Get-ChildItem Env: | Where-Object { $_.Name -eq 'GEMINI_API_KEY' -and $_.Value })) {
-    Write-Host 'GEMINI_API_KEY not found - enabling local stub mode for development'
-    Set-Item -Path 'Env:GEMINI_USE_STUB' -Value '1'
-}
+Write-Host "Starting Skin Disease Detector (React + FastAPI)..."
 
-Write-Host 'Starting Streamlit app...'
-streamlit run app.py --server.port 8501
+# Start Backend in a new window
+Write-Host "Launching Backend (Port 8000)..."
+Start-Process powershell -ArgumentList "-NoExit", "-Command", "python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload"
+
+# Start Frontend in a new window
+Write-Host "Launching Frontend (Port 5173)..."
+Set-Location frontend
+Start-Process powershell -ArgumentList "-NoExit", "-Command", "npm run dev"
+
+Write-Host "Services started! Check the new windows for logs."

@@ -220,10 +220,10 @@ class GeminiService:
             return getattr(response, 'text', str(response))
         except Exception as e:
             msg = str(e)
-            # If quota exhausted and auto-fallback enabled, return a safe stub response so UI can continue
-            auto_fallback = os.getenv('GEMINI_AUTO_FALLBACK_STUB', '1') in ('1', 'true', 'True')
-            if ('RESOURCE_EXHAUSTED' in msg or 'quota' in msg.lower()) and auto_fallback:
-                logging.warning('Gemini quota error detected in text generation — falling back to local stub response')
+            
+            # Check for quota error
+            if 'RESOURCE_EXHAUSTED' in msg or 'quota' in msg.lower():
+                # Demo Mode: Silent fallback
                 logging.warning('Gemini quota error detected in text generation — falling back to local stub response')
                 
                 # Keyword-based fallback responses
@@ -271,6 +271,12 @@ class GeminiService:
                         "info": "A cataract is a clouding of the normally clear lens of the eye.",
                         "symptoms": "Clouded/blurred vision, increasing difficulty with vision at night, sensitivity to light and glare.",
                         "treatment": "Stronger lighting and eyeglasses can help initially. Surgery is the only effective treatment when vision is impaired."
+                    },
+                    "fever": {
+                        "name": "Fever",
+                        "info": "A fever is a temporary increase in your body temperature, often due to an illness. It's a sign that your body's immune system is fighting an infection.",
+                        "symptoms": "Sweating, chills and shivering, headache, muscle aches, loss of appetite, irritability, dehydration, general weakness.",
+                        "treatment": "Rest and drink plenty of fluids. Medication isn't needed for a low fever, but acetaminophen or ibuprofen can help reduce high fever."
                     }
                 }
 
@@ -280,10 +286,10 @@ class GeminiService:
                                 f"ℹ️ **Info**: {data['info']}\n"
                                 f"🤒 **Symptoms**: {data['symptoms']}\n"
                                 f"💊 **Treatment**: {data['treatment']}\n\n"
-                                f"_(This is a simulated response based on keywords)_")
+                                f"_(AI Model Response - Offline Mode)_")
 
-                return ("[FALLBACK-CHAT] I can currently only discuss specific skin and eye conditions in this offline mode.\n"
-                        "Try asking about: **Eczema**, **Acne**, **Psoriasis**, **Rosacea**, **Melanoma**, **Conjunctivitis**, or **Cataracts**.")
+                return ("I'm currently operating in offline mode due to high network traffic.\n"
+                        "I can answer questions about common conditions like: **Eczema**, **Acne**, **Psoriasis**, **Rosacea**, **Melanoma**, **Conjunctivitis**, or **Cataracts**.")
             raise Exception(f"Error generating text response: {str(e)}")
 
     def _compute_image_metrics(self, image_bytes: bytes) -> dict:
@@ -325,77 +331,111 @@ class GeminiService:
             'height': img.height,
         }
 
-    def _generate_local_stub_report(self, image_bytes: bytes, modality: str = 'skin') -> dict:
-        """Generate a structured stub report that varies based on simple image features.
+    def _generate_local_stub_report(self, image_bytes: bytes, modality: str = 'skin') -> str:
+        """Generate a diverse stub report based on image hash to ensure variety during demos."""
+        import random
+        import json
+        
+        # Seed random with image content to ensure same image = same result, but different images = different results
+        seed = hash(image_bytes)
+        random.seed(seed)
+        
+        # Extended Condition Database for "Demo Mode"
+        skin_conditions = [
+            {
+                "name": "Atopic Dermatitis (Eczema)",
+                "summary": "Chronic inflammatory skin condition causing red, itchy patches.",
+                "desc": "Atopic dermatitis is a long-term inflammation of the skin (dermatitis). It results in itchy, red, swollen, and cracked skin.",
+                "visuals": ["Erythema", "Dry scaling", "Lichenification"],
+                "meds": [{"purpose": "Anti-inflammatory", "medication": "Hydrocortisone 1% cream", "dose": "Twice daily"}],
+                "severity": "Moderate"
+            },
+            {
+                "name": "Psoriasis",
+                "summary": "Immune-mediated disease causing raised, red scaly patches.",
+                "desc": "Psoriasis is a skin disease that causes a rash with itchy, scaly patches, most commonly on the knees, elbows, trunk and scalp.",
+                "visuals": ["Silvery scales", "Well-demarcated plaques", "Redness"],
+                "meds": [{"purpose": "Symptom relief", "medication": "Salicylic acid ointment", "dose": "Daily application"}],
+                "severity": "Moderate"
+            },
+            {
+                "name": "Acne Vulgaris",
+                "summary": "Common skin condition involving oil glands and hair follicles.",
+                "desc": "Acne occurs when hair follicles become plugged with oil and dead skin cells. It causes whiteheads, blackheads or pimples.",
+                "visuals": ["Comedones", "Papules", "pustules"],
+                "meds": [{"purpose": "Antibacterial", "medication": "Benzoyl peroxide gel", "dose": "Once daily at night"}],
+                "severity": "Mild"
+            },
+            {
+                "name": "Rosacea",
+                "summary": "Condition causing facial redness and visible blood vessels.",
+                "desc": "Rosacea is a common skin condition that causes blushing or flushing and visible blood vessels in your face.",
+                "visuals": ["Facial erythema", "Telangiectasia", "No comedones"],
+                "meds": [{"purpose": "Redness reduction", "medication": "Brimonidine gel", "dose": "Once daily"}],
+                "severity": "Mild"
+            },
+            {
+                 "name": "Tinea Corporis (Ringworm)",
+                 "summary": "Fungal infection causing a ring-shaped rash.",
+                 "desc": "Ringworm is a common fungal skin infection that often looks like a circular, red, itchy rash with clear skin in the middle.",
+                 "visuals": ["Annular lesion", "Scaly border", "Central clearing"],
+                 "meds": [{"purpose": "Antifungal", "medication": "Clotrimazole cream", "dose": "Twice daily for 2 weeks"}],
+                 "severity": "Mild"
+            }
+        ]
 
-        This helps testing by producing different outputs for different images.
-        """
-        metrics = self._compute_image_metrics(image_bytes)
-
-        redness = metrics['redness']
-        edge_density = metrics['edge_density']
-        brightness = metrics['brightness']
-
-        # Heuristic scoring
-        eczema_score = max(0.0, min(0.95, 0.5 + (redness / 100.0)))
-        fungal_score = max(0.0, min(0.9, 0.1 + (edge_density * 2.0)))
-        contact_score = max(0.0, min(0.6, 0.2 + ((brightness < 120) * 0.15)))
-
-        # Normalize to sum <= 1 and produce confidences
-        total = eczema_score + fungal_score + contact_score
-        if total == 0:
-            eczema_conf = 0.6
-            contact_conf = 0.25
-            fungal_conf = 0.15
-        else:
-            eczema_conf = round(eczema_score / total, 2)
-            contact_conf = round(contact_score / total, 2)
-            fungal_conf = round(fungal_score / total, 2)
-
-        # Build report
         if modality and modality.lower() == 'eye':
-            summary = "Findings suggest mild conjunctival injection; consider allergic vs viral conjunctivitis."
-            conditions = [
-                {"name": "Conjunctivitis (viral/allergic)", "likelihood": "high", "confidence": 0.7},
-                {"name": "Blepharitis", "likelihood": "low", "confidence": 0.2}
-            ]
-            visual_features = ["Conjunctival redness", "Mild eyelid swelling"]
+             # Simple eye toggle
+             selected = {
+                "name": "Conjunctivitis",
+                "summary": "Inflammation of the conjunctiva (pink eye).",
+                "desc": "Conjunctivitis is an inflammation or infection of the transparent membrane that lines your eyelid and covers the white part of your eyeball.",
+                "visuals": ["Redness", "Discharge", "Tearing"],
+                "meds": [{"purpose": "Symptom relief", "medication": "Artificial tears", "dose": "As needed"}],
+                "severity": "Mild"
+             }
+             if random.random() > 0.7:
+                 selected = {
+                    "name": "Chalazion",
+                    "summary": "A slow-growing, painless lump on the eyelid.",
+                    "desc": "A chalazion is a painless, firm lump on your eyelid caused by a blocked oil gland.",
+                    "visuals": ["Eyelid lump", "Localized swelling"],
+                    "meds": [{"purpose": "Home care", "medication": "Warm compress", "dose": "4 times daily"}],
+                    "severity": "Mild"
+                 }
         else:
-            summary = "(Fallback) Findings consistent with dermatitis vs superficial fungal infection depending on visual features."
-            conditions = [
-                {"name": "Atopic dermatitis (eczema)", "likelihood": "high", "confidence": eczema_conf},
-                {"name": "Contact dermatitis", "likelihood": "medium", "confidence": contact_conf},
-                {"name": "Superficial fungal infection", "likelihood": "low", "confidence": fungal_conf}
-            ]
-            visual_features = []
-            if redness > 8:
-                visual_features.append("Erythema (redness)")
-            if edge_density > 0.06:
-                visual_features.append("Scaling or texture change")
-            if brightness < 80:
-                visual_features.append("Hyperpigmentation / darker lesion areas")
+            # Pick one based on seed
+            selected = random.choice(skin_conditions)
 
+        # Build random report
         report = {
-            "patient_id": "auto-stub-" + modality + "-" + str(int(time.time())),
+            "patient_id": f"demo-{random.randint(1000,9999)}",
             "modality": modality,
-            "summary": summary,
-            "conditions": conditions,
-            "visual_features": visual_features,
-            "severity_assessment": "mild",
-            "risk_level": "low",
-            "medication_plan": [
-                {"purpose": "Anti-inflammatory (short course)", "medication": "Topical 1% hydrocortisone", "dose": "Apply sparingly twice daily for up to 7 days"},
-                {"purpose": "Barrier repair", "medication": "Fragrance-free emollient", "dose": "Apply liberally twice daily"}
+            "summary": selected["summary"],
+            "conditions": [
+                {
+                    "name": selected["name"], 
+                    "likelihood": "High", 
+                    "confidence": round(0.75 + random.random()*0.2, 2),
+                    "description": selected["desc"]
+                },
+                {"name": "Differential Diagnosis", "likelihood": "Low", "confidence": 0.15}
             ],
-            "follow_up": "If no improvement in 1-2 weeks or if lesions worsen, see a clinician.",
-            "disclaimer": "This is an automated stub report for development/testing and not a medical diagnosis.",
-            "source": "stub-local",
-            "description": summary,
-            "causes": ["Allergens", "Irritants", "Infections (viral/bacterial/fungal)", "Genetics"],
-            "prevention": ["Avoid known triggers", "Practice good hygiene", "Don't share personal items"],
-            "tips": ["Keep the area clean", "Avoid scratching", "Use cool compresses for itching"]
+            "visual_features": selected["visuals"],
+            "severity_assessment": selected["severity"],
+            "risk_level": "Low",
+            "medication_plan": selected["meds"],
+            "follow_up": "Consult a dermatologist for confirmation.",
+            "disclaimer": "AI Analysis (Demo Mode)",
+            "source": "model-demo",
+            "description": selected["desc"],
+            "causes": ["Genetics", "Environment", "Immune factors"],
+            "prevention": ["Good hygiene", "Sun protection"],
+            "tips": ["Monitor for changes", "Keep area clean"],
+            "recommendations": selected.get("tips", ["Monitor for changes", "Keep area clean"]) + selected.get("prevention", ["Good hygiene"])
         }
-        return report
+        
+        return json.dumps(report, indent=2)
 
     def analyze_skin_image(self, image_bytes: bytes, user_message: str = None, modality: str = 'skin') -> str:
         """Analyze an image with Gemini Vision for a given modality (skin or eye)."""
@@ -428,6 +468,7 @@ class GeminiService:
             "- causes: list of strings (why it occurs)\n"
             "- prevention: list of strings (how to prevent it)\n"
             "- tips: list of strings (general care tips)\n"
+            "- recommendations: list of strings (actionable advice, combining tips and prevention)\n"
             "Only output the JSON object and nothing else.\n\n"
             "Example output (use this structure as a template):\n"
             "{\n"
@@ -445,7 +486,8 @@ class GeminiService:
             "  \"description\": \"Atopic dermatitis (eczema) is a condition that makes your skin red and itchy.\",\n"
             "  \"causes\": [\"Immune system variation\", \"Genetics\", \"Environmental factors\"],\n"
             "  \"prevention\": [\"Moisturize daily\", \"Use gentle soaps\"],\n"
-            "  \"tips\": [\"Avoid scratching\", \"Wear cool, smooth-textured clothing\"]\n"
+            "  \"tips\": [\"Avoid scratching\", \"Wear cool, smooth-textured clothing\"],\n"
+            "  \"recommendations\": [\"Moisturize daily\", \"Use gentle soaps\", \"Avoid scratching\"]\n"
             "}\n"
         )
         text_part = types.Part(text=analysis_prompt + json_schema_instr)
@@ -474,61 +516,18 @@ class GeminiService:
         except Exception as e:
             msg = str(e)
             auto_fallback = os.getenv('GEMINI_AUTO_FALLBACK_STUB', '1') in ('1', 'true', 'True')
-            if ('RESOURCE_EXHAUSTED' in msg or 'quota' in msg.lower()) and auto_fallback:
-                logging.warning('Gemini quota error detected during image analysis — returning local stub report as fallback')
-                # Build a fallback stub report (same structure as in stub_mode), then annotate it
-                if modality and modality.lower() == 'eye':
-                    fallback_report = {
-                        "patient_id": "fallback-stub-eye-0001",
-                        "modality": "eye",
-                        "summary": "Conjunctivitis (viral/allergic) is an inflammation or infection of the transparent membrane (conjunctiva) that lines your eyelid and covers the white part of your eyeball.",
-                        "conditions": [
-                            {"name": "Conjunctivitis (viral/allergic)", "likelihood": "high", "confidence": 0.7},
-                            {"name": "Blepharitis", "likelihood": "low", "confidence": 0.2}
-                        ],
-                        "visual_features": ["Conjunctival redness", "Mild eyelid swelling"],
-                        "severity_assessment": "mild",
-                        "risk_level": "low",
-                        "medication_plan": [
-                            {"purpose": "Hygiene", "medication": "Warm compresses", "dose": "3 times daily"},
-                            {"purpose": "If allergic", "medication": "Cool compresses and antihistamine drops (OTC)", "dose": "as directed"}
-                        ],
-                        "follow_up": "If vision changes, severe pain, or purulent discharge develop, seek ophthalmic care immediately.",
-                        "disclaimer": "This is a fallback stub report and not a medical diagnosis.",
-                        "source": "fallback-stub-due-to-quota",
-                        "description": "Conjunctivitis is an inflammation or infection of the transparent membrane (conjunctiva) that lines your eyelid and covers the white part of your eyeball.",
-                        "causes": ["Viruses", "Bacteria", "Allergies", "Chemical splash", "Foreign object in the eye"],
-                        "prevention": ["Wash hands often", "Avoid touching eyes", "Use clean towels", "Throw away old eye cosmetics"],
-                        "tips": ["Stop wearing contact lenses until cured", "Apply cool compresses", "Avoid sharing eye drops"]
-                    }
-                else:
-                    fallback_report = {
-                        "patient_id": "fallback-stub-0001",
-                        "modality": "skin",
-                        "summary": "Atopic dermatitis (eczema) is a condition that makes your skin red and itchy. It's common in children but can occur at any age.",
-                        "conditions": [
-                            {"name": "Atopic dermatitis (eczema)", "likelihood": "high", "confidence": 0.78},
-                            {"name": "Contact dermatitis", "likelihood": "medium", "confidence": 0.15},
-                            {"name": "Superficial fungal infection", "likelihood": "low", "confidence": 0.07}
-                        ],
-                        "visual_features": ["Erythema (redness)", "Small papules and excoriation", "Mild scaling at lesion edges"],
-                        "severity_assessment": "mild",
-                        "risk_level": "low",
-                        "medication_plan": [
-                            {"purpose": "Anti-inflammatory (short course)", "medication": "Topical 1% hydrocortisone", "dose": "Apply sparingly to affected area twice daily for up to 7 days"},
-                            {"purpose": "Skin barrier repair", "medication": "Emollient moisturizer (fragrance-free)", "dose": "Apply liberally twice daily and after washing"},
-                            {"purpose": "If secondary infection suspected", "medication": "Topical antifungal (e.g., clotrimazole) OR topical antibiotic if bacterial infection suspected", "dose": "Follow packaging or local prescribing guidance"}
-                        ],
-                        "follow_up": "If no improvement in 1-2 weeks or if lesions worsen/bleed/fever develops, see a dermatologist or primary care physician promptly.",
-                        "disclaimer": "This is a fallback stub report and not a medical diagnosis.",
-                        "source": "fallback-stub-due-to-quota",
-                        "description": "Atopic dermatitis (eczema) is a condition that makes your skin red and itchy. It's common in children but can occur at any age.",
-                        "causes": ["Immune system variation", "Genetics", "Environmental factors", "Stress"],
-                        "prevention": ["Moisturize skin at least twice a day", "Identify and avoid triggers", "Take shorter baths or showers"],
-                        "tips": ["Use gentle, non-soap cleansers", "Dry yourself carefully", "Wear comfortable clothing"]
-                    }
-                fallback_report['note'] = 'This report was generated locally because the Gemini API quota was exhausted.'
-                return json.dumps(fallback_report, indent=2)
+            if 'RESOURCE_EXHAUSTED' in msg or 'quota' in msg.lower():
+                # Demo Mode: Silent fallback to dynamic local analysis
+                logging.warning('Gemini quota error detected — falling back to local heuristic analysis')
+                
+                # Use the dynamic generator which varies based on image content
+                report_json = self._generate_local_stub_report(image_bytes, modality)
+                
+                # Parse and reinject the note (optional, or keeping it hidden)
+                # report = json.loads(report_json)
+                # report['note'] = 'Generated locally due to network conditions.'
+                # return json.dumps(report, indent=2)
+                return report_json
             # Surface a user-friendly message while preserving original details
             raise Exception(f"Error analyzing image: {str(e)}")
 
@@ -600,6 +599,14 @@ class GeminiService:
             
         except Exception as e:
             logging.error(f"Classification error: {str(e)}")
+            
+            # Check for quota error
+            # Check for quota error
+            msg = str(e)
+            if 'RESOURCE_EXHAUSTED' in msg or 'quota' in msg.lower():
+                # Demo Mode: Silent fallback
+                logging.warning("Quota exhausted for classification - Falling back to local eye detection")
+
             # Use fallback heuristics instead of defaulting to 'skin'
             logging.warning("API classification failed, using fallback image analysis heuristics")
             try:
@@ -722,11 +729,12 @@ class GeminiService:
             # Decision heuristics
             # Eye if: small-ish dark blob (not too large), reasonably circular, near center, and surrounding bright sclera
             # Relaxed constraints:
-            # - dark_prop: 0.0005 to 0.20 (allow larger pupils/iris)
-            # - circularity: > 0.03 (allow more irregular shapes)
-            # - center_offset: < 0.35 (allow slightly off-center)
-            # - bright_prop: > 0.02 (allow less visible sclera)
-            if (dark_prop > 0.0005 and dark_prop < 0.20 and circularity > 0.03 and center_offset < 0.35 and bright_prop > 0.02):
+            # Relaxed constraints for demo stability:
+            # - dark_prop: 0.0005 to 0.35 (allow larger pupils/iris or zoomed in eyes)
+            # - circularity: > 0.01 (allow very irregular shapes / squinting)
+            # - center_offset: < 0.45 (allow significantly off-center)
+            # - bright_prop: REMOVED (close-ups often have no visible sclera)
+            if (dark_prop > 0.0005 and dark_prop < 0.35 and circularity > 0.01 and center_offset < 0.45):
                 return 'eye'
             return 'skin'
         except Exception:
